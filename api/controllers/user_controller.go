@@ -3,6 +3,7 @@ package controllers
 import (
 	"context"
 	"go-gin-gorm-crud-practice/db/initializers"
+	"go-gin-gorm-crud-practice/internal/helpers"
 	"go-gin-gorm-crud-practice/internal/models"
 	"net/http"
 
@@ -33,7 +34,12 @@ func SignUp(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusCreated, gin.H{"user": user})
+	token, err := helpers.GenerateToken(user.ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusCreated, gin.H{"user": user, "token": token})
 }
 
 func SignIn(c *gin.Context) {
@@ -58,7 +64,13 @@ func SignIn(c *gin.Context) {
 			return
 		}
 
-		c.JSON(http.StatusOK, gin.H{"user": user})
+		token, err := helpers.GenerateToken(user.ID)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
+
+		c.JSON(http.StatusOK, gin.H{"user": user, "token": token})
 	}
 }
 
