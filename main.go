@@ -18,5 +18,6 @@ func main() {
 		c.Status(http.StatusOK)
 	})
 	r.POST("/sign_up", controllers.SignUp)
+	r.POST("/sign_in", controllers.SignIn)
 	r.Run()
 }
