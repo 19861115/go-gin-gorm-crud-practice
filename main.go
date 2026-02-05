@@ -1,15 +1,22 @@
 package main
 
 import (
+	"go-gin-gorm-crud-practice/api/controllers"
+	"go-gin-gorm-crud-practice/db/initializers"
+	"go-gin-gorm-crud-practice/internal/models"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 )
 
 func main() {
+	db := initializers.InitDB()
+	db.AutoMigrate(&models.User{})
+
 	r := gin.Default()
 	r.GET("/", func(c *gin.Context) {
 		c.Status(http.StatusOK)
 	})
+	r.POST("/sign_up", controllers.SignUp)
 	r.Run()
 }
