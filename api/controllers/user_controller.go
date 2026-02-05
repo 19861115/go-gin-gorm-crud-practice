@@ -61,3 +61,14 @@ func SignIn(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"user": user})
 	}
 }
+
+func GetUser(c *gin.Context) {
+	id := c.Param("id")
+	db := initializers.InitDB()
+	ctx := context.Background()
+	if user, err := gorm.G[models.User](db).Where("id = ?", id).First(ctx); err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+	} else {
+		c.JSON(http.StatusOK, gin.H{"user": user})
+	}
+}

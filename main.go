@@ -19,5 +19,6 @@ func main() {
 	})
 	r.POST("/sign_up", controllers.SignUp)
 	r.POST("/sign_in", controllers.SignIn)
+	r.GET("/users/:id", controllers.GetUser)
 	r.Run()
 }
