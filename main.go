@@ -23,6 +23,8 @@ func main() {
 
 	auth := r.Group("/").Use(middleware.AuthMiddleware())
 	auth.GET("/users/:id", controllers.GetUser)
+	auth.POST("/users/:id", controllers.UpdateUser)
+	auth.DELETE("/users/:id", controllers.DeleteUser)
 
 	r.Run()
 }

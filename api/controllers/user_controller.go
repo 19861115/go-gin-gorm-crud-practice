@@ -84,3 +84,48 @@ func GetUser(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"user": user})
 	}
 }
+
+func UpdateUser(c *gin.Context) {
+	id := c.Param("id")
+	db := initializers.InitDB()
+	ctx := context.Background()
+	if user, err := gorm.G[models.User](db).Where("id = ?", id).First(ctx); err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+	} else {
+		var userInput struct {
+			Name     string `binding:"required"`
+			Email    string `binding:"required"`
+			Password string `binding:"required"`
+		}
+
+		if err := c.ShouldBindJSON(&userInput); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+
+		hashedPassword, err := bcrypt.GenerateFromPassword([]byte(user.Password), bcrypt.DefaultCost)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+
+		user.Name = userInput.Name
+		user.Email = userInput.Email
+		user.Password = string(hashedPassword)
+
+		db.Save(&user)
+		c.JSON(http.StatusOK, gin.H{"user": user})
+	}
+}
+
+func DeleteUser(c *gin.Context) {
+	id := c.Param("id")
+	db := initializers.InitDB()
+	ctx := context.Background()
+	if _, err := gorm.G[models.User](db).Where("id = ?", id).Delete(ctx); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	} else {
+		c.Status(http.StatusOK)
+	}
+}
